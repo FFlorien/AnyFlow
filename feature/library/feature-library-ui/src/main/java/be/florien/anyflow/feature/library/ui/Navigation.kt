@@ -1,6 +1,5 @@
 package be.florien.anyflow.feature.library.ui
 
-import android.util.Log
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
@@ -47,6 +46,7 @@ import be.florien.anyflow.feature.library.ui.info.LibraryInfoViewModel.Companion
 import be.florien.anyflow.feature.library.ui.info.LibraryInfoViewModel.Companion.TAGS_TYPE
 import be.florien.anyflow.feature.library.ui.list.LibraryListScreen
 import be.florien.anyflow.feature.library.ui.list.LibraryListViewModel
+import be.florien.anyflow.feature.library.ui.list.ListState
 import be.florien.anyflow.feature.library.ui.list.viewmodels.LibraryAlbumArtistListViewModel
 import be.florien.anyflow.feature.library.ui.list.viewmodels.LibraryAlbumListViewModel
 import be.florien.anyflow.feature.library.ui.list.viewmodels.LibraryArtistListViewModel
@@ -143,10 +143,10 @@ fun EntryProviderScope<NavKey>.libraryEntries(
         val viewModel = getListViewModel(listType, viewModelFactory)
         viewModel.navigationFilter = entry.filterParent
         val isSearchingValue = isSearching.collectAsState(false).value
-        val values = viewModel.values.collectAsState(emptyFlow())
+        val values = viewModel.state.collectAsState(ListState(emptyFlow(), emptySet()))
 
         LibraryListScreen(
-            itemsPager = values.value,
+            listState = values.value,
             onSearch = {
                 viewModel.searchedText.value = it
             },
@@ -215,10 +215,10 @@ fun EntryProviderScope<NavKey>.libraryEntries(
         val viewModel = getListViewModel(listType, viewModelFactory)
         viewModel.navigationFilter = entry.filterParent
         val isSearchingValue = isSearching.collectAsState(false).value
-        val values = viewModel.values.collectAsState(emptyFlow())
+        val values = viewModel.state.collectAsState(ListState(emptyFlow(), emptySet()))
 
         LibraryListScreen(
-            itemsPager = values.value,
+            listState = values.value,
             onSearch = { viewModel.searchedText.value = it },
             onClick = viewModel::toggleFilterSelection,
             onNavigation = {

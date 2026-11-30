@@ -1,5 +1,6 @@
 package be.florien.anyflow.feature.library.ui.list
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.asFlow
@@ -29,6 +30,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
+@Immutable
+data class ListState(
+    val values: Flow<PagingData<FilterDisplay>>,
+    val selectedFilters: Set<Long>
+)
+
 abstract class LibraryListViewModel(
     override val filtersManager: FiltersManager,
     val authenticationInterceptor: AuthenticationInterceptor
@@ -41,21 +48,21 @@ abstract class LibraryListViewModel(
     private val errorMessage = MutableStateFlow(-1)
 
     @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
-    val values: Flow<Flow<PagingData<FilterDisplay>>> =
+    val state: Flow<ListState> =
         searchedText
             .debounce(300.milliseconds)
             .map {
                 getPagingList(navigationFilter?.clone() as Filter?, it).cachedIn(viewModelScope)
             }
-            .combine(filtersManager.filtersInEdition.asFlow()) { pagingFlow, _ ->
-                pagingFlow
-                    .map { pagingData ->
-                        pagingData.filter { !shouldFilterOut(it) }
-                            .map {
-                                it.toDisplay(hasFilter(it))
-                            }
-                    }
-
+            .map { pagingFlow ->
+                pagingFlow.map { it.filter { !shouldFilterOut(it) }.map { it.toDisplay() } }
+            }
+            .combine(filtersManager.filtersInEdition.asFlow()) { pagingFlow, filters ->
+                ListState(
+                    pagingFlow,
+                    filters.filter { isThisTypeOfFilter(it.mainParam) }
+                        .mapNotNull { it.mainParam.argument as? Long }.toSet()
+                )
             }
     var navigationFilter: Filter? = null
 

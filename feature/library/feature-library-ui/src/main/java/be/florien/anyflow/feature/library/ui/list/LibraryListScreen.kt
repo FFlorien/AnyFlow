@@ -25,7 +25,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import be.florien.anyflow.common.resources.R
@@ -34,13 +33,11 @@ import be.florien.anyflow.common.resources.component.SearchBar
 import be.florien.anyflow.common.resources.component.SlideRightToAction
 import be.florien.anyflow.common.resources.component.handlerWidth
 import coil3.compose.AsyncImage
-import kotlinx.coroutines.flow.Flow
 
 @Immutable
 data class FilterDisplay(
     val id: Long,
     val title: String,
-    val isSelected: Boolean,
     val section: String,
     val artUrl: String? = null,
     val duration: String? = null,
@@ -50,13 +47,13 @@ data class FilterDisplay(
 
 @Composable
 fun LibraryListScreen(
-    itemsPager: Flow<PagingData<FilterDisplay>>,
+    listState: ListState,
     onSearch: (String) -> Unit,
     onClick: (FilterDisplay) -> Unit,
     onNavigation: (FilterDisplay) -> Unit,
     isSearching: Boolean
 ) {
-    val items = itemsPager.collectAsLazyPagingItems()
+    val items = listState.values.collectAsLazyPagingItems()
     val lazyListState = rememberLazyListState()
     val loadingLabel = stringResource(R.string.general_loading_label)
     val loadingLabelShort = stringResource(R.string.general_loading_label_short)
@@ -96,7 +93,7 @@ fun LibraryListScreen(
                             text = loadingLabel
                         )
                     } else {
-                        FilterItem(item, onNavigation, onClick)
+                        FilterItem(item, isSelected = listState.selectedFilters.contains(item.id), onNavigation, onClick)
                     }
                 }
             }
@@ -114,6 +111,7 @@ fun LibraryListScreen(
 @Composable
 private fun FilterItem(
     item: FilterDisplay,
+    isSelected: Boolean,
     onNavigation: (FilterDisplay) -> Unit,
     onClick: (FilterDisplay) -> Unit
 ) {
@@ -142,18 +140,19 @@ private fun FilterItem(
         },
         onSlideComplete = { onNavigation(item) }
     ) {
-        ForeGround(item)
+        ForeGround(item, isSelected)
     }
 }
 
 @Composable
 private fun ForeGround(
-    item: FilterDisplay
+    item: FilterDisplay,
+    isSelected: Boolean
 ) {
     val backgroundColor =
-        if (item.isSelected) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface
+        if (isSelected) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface
     val textColor =
-        if (item.isSelected) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+        if (isSelected) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
     Row(
         modifier = Modifier
             .fillMaxHeight()
