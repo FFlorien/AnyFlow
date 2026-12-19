@@ -101,14 +101,7 @@ fun EntryProviderScope<NavKey>.libraryEntries(
             factory = viewModelFactory
         )
         viewModel.setType(TAGS_TYPE)
-        viewModel.filterNavigation =
-            Filter(
-                FilterParam(
-                    entry.type,
-                    entry.id,
-                    entry.title
-                )
-            )
+        viewModel.filterNavigation = entry.filter
         val state = viewModel.state.collectAsStateWithLifecycle(persistentListOf())
         val resources = LocalResources.current
         LibraryInfoScreen(
@@ -186,14 +179,7 @@ fun EntryProviderScope<NavKey>.libraryEntries(
             factory = viewModelFactory
         )
         viewModel.setType(PODCAST_TYPE)
-        viewModel.filterNavigation =
-            Filter(
-                FilterParam(
-                    entry.type,
-                    entry.id,
-                    entry.title
-                )
-            )
+        viewModel.filterNavigation = entry.filter
         val state =
             viewModel.state.collectAsStateWithLifecycle(persistentListOf())
         LibraryInfoScreen(
@@ -258,14 +244,12 @@ private fun navigateToInfo(
 ) {
     val type = when (filter.mainParam.type) {
         is TagFilterType -> TagInfo(
-            filter.mainParam.argument as Long,
-            filter.mainParam.type,
+            filter,
             filter.mainParam.displayText
         )
 
         is PodcastFilterType -> PodcastInfo(
-            filter.mainParam.argument as Long,
-            filter.mainParam.type,
+            filter,
             filter.mainParam.displayText
         )
     }

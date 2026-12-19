@@ -107,9 +107,9 @@ fun EntryProviderScope<NavKey>.nowPlayingEntry(
                     )
                 }
                 val type = if (filter.mainParam.type is TagFilterType) {
-                    TagInfo(it.id, filter.mainParam.type, it.title)
+                    TagInfo((filter.clone() as Filter).apply { add(FilterParam(filter.mainParam.type, it.id, it.title)) }, it.title)
                 } else {
-                    PodcastInfo(it.id, filter.mainParam.type, it.title)
+                    PodcastInfo((filter.clone() as Filter).apply { add(FilterParam(filter.mainParam.type, it.id, it.title)) }, it.title)
                 }
                 val parentType = if (filter.mainParam.type is TagFilterType) {
                     BottomNavDestination.TagLibrary

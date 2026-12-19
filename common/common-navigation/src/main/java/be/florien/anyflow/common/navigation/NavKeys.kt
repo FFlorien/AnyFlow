@@ -102,12 +102,12 @@ data object Server : NavKey
 data object Authentication : NavKey
 
 @Serializable
-data class TagInfo(val id: Long, val type: FilterType, val title: String) : ConnectedDestination {
+data class TagInfo(val filter: Filter, val title: String) : ConnectedDestination {
     override val isSearchable: Boolean = false
 }
 
 @Serializable
-data class PodcastInfo(val id: Long, val type: FilterType, val title: String) : ConnectedDestination {
+data class PodcastInfo(val filter: Filter, val title: String) : ConnectedDestination {
     override val isSearchable: Boolean = false
 }
 
