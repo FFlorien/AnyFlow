@@ -159,7 +159,7 @@ class QueryComposerFilter : QueryComposer {
             "FROM playlistsongs " +
             "LEFT JOIN Song on playlistSongs.songid = Song.id " +
             "LEFT JOIN playlist on playlistsongs.playlistid = playlist.id " +
-            constructTagJoinStatement(filter, needJoinSong = false, hasJoinSong = false) +
+            constructTagJoinStatement(filter, needJoinSong = false, hasJoinSong = true) +
             constructWhereStatement(filter, " playlist.name LIKE ?", search) +
             " ORDER BY playlist.name COLLATE UNICODE")
         .toSQLiteQuery("getQueryForPlaylist", Throwable().stackTrace, search)
