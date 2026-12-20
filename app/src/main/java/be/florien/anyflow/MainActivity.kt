@@ -47,6 +47,7 @@ import be.florien.anyflow.common.navigation.ComposeNavigator
 import be.florien.anyflow.common.navigation.ConnectedDestination
 import be.florien.anyflow.common.navigation.Navigator
 import be.florien.anyflow.common.navigation.Server
+import be.florien.anyflow.common.navigation.SubtitleOwner
 import be.florien.anyflow.common.navigation.rememberNavigationState
 import be.florien.anyflow.common.navigation.toEntries
 import be.florien.anyflow.common.resources.theming.AppTheme
@@ -123,6 +124,9 @@ class MainActivity : AppCompatActivity(), ViewModelFactoryProvider {
                 if (topLevelRoute is ConnectedDestination) {
                     val viewModel = viewModel<MainActivityViewModel>(factory = viewModelFactory)
                     var isSearching by remember { mutableStateOf(false) }
+                    val subtitle by remember(currentRoute) {
+                        mutableStateOf((currentRoute as? SubtitleOwner)?.getSubtitle())
+                    }
                     val lifecycleOwner = rememberLifecycleOwner()
                     val lifecycleState = lifecycleOwner.lifecycle.currentStateAsState().value
 
@@ -205,6 +209,7 @@ class MainActivity : AppCompatActivity(), ViewModelFactoryProvider {
                     }
                     if (topLevelRoute is BottomNavDestination && currentRoute != null && currentRoute is ConnectedDestination) {
                         MainScreen(
+                            subtitle = subtitle,
                             currentNavKey = currentRoute,
                             topLevelNavKey = topLevelRoute,
                             mainState = mainState,
@@ -247,7 +252,8 @@ class MainActivity : AppCompatActivity(), ViewModelFactoryProvider {
                                 libraryEntries(
                                     viewModelFactory,
                                     navigator,
-                                    snapshotFlow { isSearching })
+                                    snapshotFlow { isSearching }
+                                )
                                 nowPlayingEntry(
                                     viewModelFactory,
                                     navigator,

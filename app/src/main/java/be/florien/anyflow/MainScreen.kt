@@ -46,6 +46,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun MainScreen(
+    subtitle: String?,
     currentNavKey: ConnectedDestination,
     topLevelNavKey: BottomNavDestination,
     mainState: MainActivityViewModel.State,
@@ -86,6 +87,7 @@ fun MainScreen(
             topBar = {
                 MainTopBar(
                     mainState = mainState,
+                    subtitle = subtitle,
                     currentNavKey = currentNavKey,
                     topLevelNavKey = topLevelNavKey,
                     toggleDrawer = {
@@ -129,6 +131,7 @@ fun MainScreen(
 @Composable
 private fun MainTopBar(
     mainState: MainActivityViewModel.State,
+    subtitle: String? = null,
     currentNavKey: ConnectedDestination,
     topLevelNavKey: BottomNavDestination,
     toggleDrawer: () -> Unit,
@@ -138,6 +141,7 @@ private fun MainTopBar(
 ) {
     BlueTopAppBarMain(
         title = stringResource(topLevelNavKey.label),
+        subtitle = subtitle,
         onHamburgerMenuClicked = toggleDrawer,
         actions = {
             if (currentNavKey.isSearchable) {

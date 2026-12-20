@@ -9,6 +9,7 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -50,6 +51,7 @@ import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -104,11 +106,13 @@ fun BlueTopAppBar(
 @Composable
 fun BlueTopAppBarMain(
     title: String,
+    subtitle: String? = null,
     onHamburgerMenuClicked: () -> Unit,
     actions: @Composable RowScope.() -> Unit,
 ) {
     BlueTopAppBar(
         title = title,
+        subtitle = subtitle,
         navigationIcon = {
             IconButton(onClick = onHamburgerMenuClicked) {
                 Icon(
@@ -126,11 +130,25 @@ fun BlueTopAppBarMain(
 @Composable
 private fun BlueTopAppBar(
     title: String,
+    subtitle: String? = null,
     navigationIcon: @Composable (() -> Unit),
     actions: @Composable (RowScope.() -> Unit),
 ) {
     TopAppBar(
-        title = { Text(text = title, color = MaterialTheme.colorScheme.onPrimary) },
+        title = {
+            Column {
+                Text(text = title, color = MaterialTheme.colorScheme.onPrimary)
+                if (subtitle != null) {
+                    Text(
+                        text = subtitle,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        style = MaterialTheme.typography.titleSmall,
+                        overflow = TextOverflow.StartEllipsis,
+                        maxLines = 1
+                    )
+                }
+            }
+        },
         navigationIcon = navigationIcon,
         actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(

@@ -6,11 +6,10 @@ import androidx.compose.runtime.Immutable
 import androidx.navigation3.runtime.NavKey
 import be.florien.anyflow.management.filters.domain.model.Filter
 import kotlinx.serialization.Serializable
-import be.florien.anyflow.management.filters.domain.model.FilterType
 
 @Immutable
 @Serializable
-sealed interface ConnectedDestination: NavKey {
+sealed interface ConnectedDestination : NavKey {
 
     val isSearchable: Boolean
 }
@@ -70,6 +69,10 @@ sealed interface BottomNavDestination : ConnectedDestination {
     }
 }
 
+interface SubtitleOwner {
+    fun getSubtitle(): String?
+}
+
 @Serializable
 object AlarmList : ConnectedDestination {
     override val isSearchable: Boolean = false
@@ -102,23 +105,51 @@ data object Server : NavKey
 data object Authentication : NavKey
 
 @Serializable
-data class TagInfo(val filter: Filter, val title: String) : ConnectedDestination {
+data class TagInfo(val filter: Filter, val title: String) : ConnectedDestination, SubtitleOwner {
     override val isSearchable: Boolean = false
+    override fun getSubtitle(): String? {
+        return if (filter.isNotEmpty()) {
+            filter.joinToString(separator = " > ") { it.displayText }
+        } else {
+            null
+        }
+    }
 }
 
 @Serializable
-data class PodcastInfo(val filter: Filter, val title: String) : ConnectedDestination {
+data class PodcastInfo(val filter: Filter, val title: String) : ConnectedDestination, SubtitleOwner {
     override val isSearchable: Boolean = false
+    override fun getSubtitle(): String? {
+        return if (filter.isNotEmpty()) {
+            filter.joinToString(separator = " > ") { it.displayText }
+        } else {
+            null
+        }
+    }
 }
 
 @Serializable
-data class TagList(val type: String, val filterParent: Filter?) : ConnectedDestination {
+data class TagList(val type: String, val filterParent: Filter?) : ConnectedDestination, SubtitleOwner {
     override val isSearchable: Boolean = true
+    override fun getSubtitle(): String? {
+        return if (filterParent?.isNotEmpty() == true) {
+            filterParent.joinToString(separator = " > ") { it.displayText }
+        } else {
+            null
+        }
+    }
 }
 
 @Serializable
-data class PodcastList(val type: String, val filterParent: Filter?) : ConnectedDestination {
+data class PodcastList(val type: String, val filterParent: Filter?) : ConnectedDestination, SubtitleOwner {
     override val isSearchable: Boolean = true
+    override fun getSubtitle(): String? {
+        return if (filterParent?.isNotEmpty() == true) {
+            filterParent.joinToString(separator = " > ") { it.displayText }
+        } else {
+            null
+        }
+    }
 }
 
 @Serializable
