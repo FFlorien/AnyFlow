@@ -124,10 +124,19 @@ class QueueRepository @Inject constructor(
                     val filterForGroup = getFilterDao().filtersForGroupList(filterGroupId)
                     val currentFilters = getFilterDao().currentFilterList()
                     val currentFilterGroup = getFilterGroupDao().currentGroup()
+                    val idMapping = mutableMapOf<Long, Long>()
                     updateHistory(currentFilters, currentFilterGroup)
-                    getFilterDao().updateGroup(
-                        currentFilterGroup,
-                        filterForGroup.map { it.copy(id = null, filterGroup = 1) })
+                    getFilterDao().deleteGroupSync(currentFilterGroup.id)
+                    for (filter in filterForGroup) {
+                        val id = filter.id ?: continue
+                        val parentId = filter.parentFilter
+                        val newFilter = if (parentId != null) {
+                            filter.copy(id = null, filterGroup = 1, parentFilter = idMapping[parentId])
+                        } else {
+                            filter.copy(id = null, filterGroup = 1)
+                        }
+                        idMapping[id] = getFilterDao().insertItem(newFilter)
+                    }
                 }
             }
         }
@@ -140,7 +149,7 @@ class QueueRepository @Inject constructor(
         libraryDatabase.getOrderingDao().allUpdatable().distinctUntilChanged()
             .map { list -> list.map { item -> item.toViewOrdering() } }
 
-    suspend fun getOrderingsSuspend() =
+    fun getOrderingsSuspend() =
         libraryDatabase.getOrderingDao().allList().map { item -> item.toViewOrdering() }
 
     suspend fun setOrderings(orderings: List<Ordering>) =

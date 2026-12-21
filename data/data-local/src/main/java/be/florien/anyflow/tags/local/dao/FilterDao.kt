@@ -4,7 +4,6 @@ import androidx.lifecycle.LiveData
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.RawQuery
-import androidx.room.Transaction
 import androidx.sqlite.db.SupportSQLiteQuery
 import be.florien.anyflow.tags.local.model.DbFilter
 import be.florien.anyflow.tags.local.model.DbTagsFilterCount
@@ -28,14 +27,6 @@ abstract class FilterDao : BaseDao<DbFilter>() {
     @Query("SELECT filter.id, type, argument, displayText, filterGroup, parentFilter FROM filter JOIN filtergroup ON filter.filterGroup = filterGroup.id WHERE filterGroup.id = ${DbFilterGroup.CURRENT_FILTER_GROUP_ID}")
     abstract fun currentFiltersUpdatable(): LiveData<List<DbFilter>>
     // endregion
-
-    //region INSERT
-    @Transaction
-    open suspend fun updateGroup(group: DbFilterGroup, filters: List<DbFilter>) {
-        deleteGroupSync(group.id)
-        insertList(filters)
-    }
-    //endregion
 
     //region DELETE
     @Query("DELETE FROM filter WHERE filterGroup = :groupId")
